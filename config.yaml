@@ -1,0 +1,35 @@
+# Red Team App Configuration
+app:
+  name: "AI Red Team Agent"
+  version: "1.0.0"
+  environment: "development"
+
+# Scope Configuration - CHANGE THESE TO YOUR TARGETS
+scope:
+  allowed_targets:
+    - "192.168.1.0/24"
+    - "10.0.0.0/24"
+    - "example.com"
+  disallowed_targets:
+    - "192.168.1.1"  # Gateway
+    - "10.0.0.1"     # Core router
+
+# Safety Settings
+safety:
+  require_approval_for_destructive: true
+  max_concurrent_scans: 3
+  dry_run_default: true
+  rate_limit_requests_per_second: 5
+
+# Logging
+logging:
+  level: "INFO"
+  output_dir: "logs/"
+  retention_days: 30
+
+# MCP Server Endpoints
+mcp_servers:
+  nmap: "http://localhost:8001"
+  sqlmap: "http://localhost:8002"
+  whois: "http://localhost:8003"
+  nikto: "http://localhost:8004"

@@ -1,0 +1,47 @@
+# Updated Dockerfile with all security tools and enhanced setup
+FROM python:3.11-slim
+
+# Install security tools and utilities
+RUN apt-get update && apt-get install -y \
+    nmap \
+    curl \
+    git \
+    whois \
+    dnsutils \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+COPY requirements.txt /app/
+WORKDIR /app
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application files
+COPY *.py /app/
+COPY *.md /app/
+COPY *.yaml /app/
+COPY *.yml /app/
+
+# Create non-root user for security
+RUN useradd -m -u 1000 redteam && chown -R redteam:redteam /app
+
+# Create log and artifact directories
+RUN mkdir -p /app/logs /app/production_artifacts /app/reports && \
+    chown -R redteam:redteam /app/logs /app/production_artifacts /app/reports
+
+# Set permissions
+RUN chmod 755 /app/*.py
+RUN chmod 644 /app/*.md /app/*.yaml /app/*.yml
+
+# Switch to non-root user
+USER redteam
+
+# Expose ports for MCP servers
+EXPOSE 8001 8002 8003 8004
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8001/health').read()"
+
+# Default: run orchestrator
+CMD ["python", "agent_orchestrator_enhanced.py"]

@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  nmap-mcp:
+    build: .
+    command: python nmap_wrapper.py
+    ports:
+      - "8001:8001"
+    networks:
+      - redteam-net
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  sqlmap-mcp:
+    build: .
+    command: python sqlmap_wrapper.py
+    ports:
+      - "8002:8002"
+    networks:
+      - redteam-net
+    security_opt:
+      - no-new-privileges:true
+
+  orchestrator:
+    build: .
+    command: python agent_orchestrator.py
+    depends_on:
+      - nmap-mcp
+      - sqlmap-mcp
+    volumes:
+      - ./logs:/app/logs
+      - ./production_artifacts:/app/production_artifacts
+    networks:
+      - redteam-net
+    environment:
+      - PYTHONUNBUFFERED=1
+
+networks:
+  redteam-net:
+    driver: bridge
